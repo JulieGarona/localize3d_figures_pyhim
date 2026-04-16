@@ -1,12 +1,15 @@
+#!/usr/bin/env python3
+
 from astropy.table import Table
 from collections import Counter 
 from astropy.stats import histogram
 import matplotlib.pyplot as plt
 import numpy as np
 import argparse
-import os
 
-# Hist 1 nb barcode et peak mean
+### Test argparse
+#1 hist nb barcode et peak
+
 
 
 def hist_bcode_peak(data, output_dir):    
@@ -17,7 +20,7 @@ def hist_bcode_peak(data, output_dir):
 
     ncycles_byplot = 20
     cycles = sorted(set(data['Barcode #']))         ### liste des cycles
-    n = len(cycles)                                 ### nombre de cycle 
+    n = len(cycles)
     
     counter_fig = 1
     
@@ -37,17 +40,20 @@ def hist_bcode_peak(data, output_dir):
                 
             # Création de la figure
             fig, ax1 = plt.subplots(figsize=(10,5))                              # création de la figure
+
+            x = np.arange(len(cyclebyplot))
             
             # Axe principal : histogramme du nombre de barcodes
-            ax1.bar(cyclebyplot, counts, color='#4C72B0', edgecolor='black')
+            ax1.bar(x, counts, color='#4C72B0', edgecolor='black')
             ax1.set_xlabel('Cycle')
             ax1.set_ylabel('Nb of barcodes', color='#4C72B0')
             ax1.tick_params(axis='y', labelcolor='#4C72B0')
-            ax1.set_xticks(cycles)
+            ax1.set_xticks(x)
+            ax1.set_xticklabels(cyclebyplot, rotation=45)
             
             # Second axe : moyenne de peak
             ax2 = ax1.twinx()                                                   # crée un second axe y
-            ax2.plot(cyclebyplot, mean_peaks, color='#8C001A', marker='o')
+            ax2.plot(x, mean_peaks, color='#8C001A', marker='o')
             ax2.set_ylabel('Peak mean', color='#8C001A')
             ax2.tick_params(axis='y', labelcolor='#8C001A')
 
@@ -108,7 +114,7 @@ def hist_peak(data, output_dir):
         for ax, cycle in zip(axes, subset_cycles):                      # zip associe chaque axes à un cycle, la bouche va faire un tour par graphique/cycle
             mask = data['Barcode #'] == cycle                           # axes c'est la liste de tous les graphiques crée par plt.subplots
             peak_cycle = data['peak'][mask]                             # ax c'est un graphique à la fois dans la boucle qui va afficher le plot correspondant au cycle
-            hist, bins = np.histogram(peak_cycle, bins=bins_allcycle)
+            hist, bins = np.histogram(peak_cycle, bins=30)
 
             ax.bar(bins[:-1], hist,
                width=bins[1]-bins[0],
